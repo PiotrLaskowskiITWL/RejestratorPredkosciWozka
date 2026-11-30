@@ -47,7 +47,8 @@ uint8_t RozpocznijPomiarTimerem(void)
 	{
 		stPomiary[n].nZegar = 0;
 		stPomiary[n].fKalmanDroga = 0.0f;
-		stPomiary[n].fKalmanPredkość = 0.0f;
+		stPomiary[n].fKalmanPredkość[0] = 0.0f;
+		stPomiary[n].fKalmanPredkość[1] = 0.0f;
 		stPomiary[n].fKalmanPrzyspieszenie = 0.0f;
 		stPomiary[n].cKierunekObrotów[0] = 0;
 		stPomiary[n].cKierunekObrotów[1] = 0;

@@ -29,7 +29,7 @@ typedef struct
 	float fPrzyspieszenieIndywi[LICZBA_CZUJNIKOW];	//obliczone przyspieszenie dla indywidualnego magnesu (każdy z osobna)
 	float fPrzyspieszenieWszyst[LICZBA_CZUJNIKOW];	//obliczone przyspieszenie dla wszystkich magnesów
 	float fKalmanDroga;							//droga wózka estymowana przez FK [m]
-	float fKalmanPredkość;						//prędkość wózka estymowana przez FK [m/s]
+	float fKalmanPredkość[LICZBA_KANALOW];		//prędkość obu rolek wózka estymowana przez FK [m/s]
 	float fKalmanPrzyspieszenie;				//przyspieszenie wózka estymowane przez FK [m/s^2]
 	//float fBłądDrogi[LICZBA_CZUJNIKOW];		//poślizg rolki 1 względem estymowanej drogi [m]
 	float fOdlMahalanobisaV[LICZBA_CZUJNIKOW];	//odległość pomiaru prędkości czujnika 1 wyrażona w odchyleniach standardowych od jego estymaty
