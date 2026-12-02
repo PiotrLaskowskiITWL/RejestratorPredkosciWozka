@@ -42,17 +42,20 @@ uint8_t RozpocznijPomiarTimerem(void)
 {
 	uint8_t cBłąd = BLAD_OK;
 
-	//wyczyść dane
+	//wyczyść dane przed pomiarem
 	for (uint16_t n=0; n<ROZMIAR_BUF_POMIAROW; n++)
 	{
 		stPomiary[n].nZegar = 0;
-		stPomiary[n].fKalmanDroga = 0.0f;
+		stPomiary[n].fKalmanDroga[0] = 0.0f;
+		stPomiary[n].fKalmanDroga[1] = 0.0f;
 		stPomiary[n].fKalmanPredkość[0] = 0.0f;
 		stPomiary[n].fKalmanPredkość[1] = 0.0f;
-		stPomiary[n].fKalmanPrzyspieszenie = 0.0f;
+		stPomiary[n].fKalmanPrzyspieszenie[0] = 0.0f;
+		stPomiary[n].fKalmanPrzyspieszenie[1] = 0.0f;
 		stPomiary[n].cKierunekObrotów[0] = 0;
 		stPomiary[n].cKierunekObrotów[1] = 0;
 		stPomiary[n].cAktywnyCzujnik = 0;
+
 
 		for (uint16_t x=0; x<LICZBA_CZUJNIKOW; x++)
 		{
@@ -64,6 +67,8 @@ uint8_t RozpocznijPomiarTimerem(void)
 			stPomiary[n].fPrzyspieszenieWszyst[x] = 0.0f;
 			stPomiary[n].fOdlMahalanobisaV[x] = 0.0f;
 			stPomiary[n].cAlgorytm[x] = 0;
+			stPomiary[n].cIndeksMagnesu[x] = 0;
+			stPomiary[n].nCzas[x] = 0;
 		}
 	}
 	sIndeksPomiaru = 0;
@@ -162,4 +167,23 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 		cStatusPomiaru |= SP_NOWY_POMIAR | SP_TRWA;
 		nCzasOstatniegoPomiaru = PobierzCzasT7();
 	}
+}
+
+
+
+////////////////////////////////////////////////////////////////////////////////
+// Funkcja zwiększa lub zmniejsza indeks magnesu i zawija liczbę
+// Parametry:
+//  cIndeks - indeks magnesu do zmiany
+// 	cKierunek - kierunek zmiany indeksu
+// Zwraca: indeks po zmianie
+////////////////////////////////////////////////////////////////////////////////
+int8_t ZmieńIndeksMagnesu(int8_t cIndeks, int8_t cKierunek)
+{
+	cIndeks += cKierunek;
+	if (cIndeks < 0)
+		cIndeks = MAGNESOW_NA_ROLCE - 1;
+	if (cIndeks >= MAGNESOW_NA_ROLCE)
+		cIndeks = 0;
+	return cIndeks;
 }

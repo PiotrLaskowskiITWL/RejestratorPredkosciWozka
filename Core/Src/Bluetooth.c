@@ -41,7 +41,7 @@ uint8_t WyślijTelemetrieBluetooth(stPomiary_t *stPomiary)
 		nRozmiar = FormatujDanePomiarowe(cBuforTelemetrii, n, stPomiary + n);
 		assert(nRozmiar < ROZMIAR_BUF_NAPISOW);
 		HAL_UART_Transmit(&huart1, (uint8_t*)cBuforTelemetrii, (uint16_t)nRozmiar, nRozmiar/10);
-		HAL_Delay(100);	//opóźnienie w wysyłce danych ma zapobiegać zapełnieniu się bufora w terminalu	od 80ms zaczyna byc OK
+		HAL_Delay(110);	//opóźnienie w wysyłce danych ma zapobiegać zapełnieniu się bufora w terminalu	od 80ms zaczyna byc OK
 
 		//czyść bufor
 		for (uint16_t m=0; m<ROZMIAR_BUF_NAPISOW; m++)

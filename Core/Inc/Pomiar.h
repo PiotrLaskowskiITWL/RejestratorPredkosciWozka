@@ -16,6 +16,7 @@
 uint8_t InicjujPomiarTimerem(void);
 uint8_t ZakończPomiarTimerem(void);
 uint8_t RozpocznijPomiarTimerem(void);
+ int8_t ZmieńIndeksMagnesu(int8_t cIndeks, int8_t cKierunek);
 
 
 typedef struct
@@ -28,9 +29,9 @@ typedef struct
 	float fPrędkośćWszyst[LICZBA_CZUJNIKOW];	//prędkość obliczona dla obrotu rolki [m/s] dla wszystkich magnesów
 	float fPrzyspieszenieIndywi[LICZBA_CZUJNIKOW];	//obliczone przyspieszenie dla indywidualnego magnesu (każdy z osobna)
 	float fPrzyspieszenieWszyst[LICZBA_CZUJNIKOW];	//obliczone przyspieszenie dla wszystkich magnesów
-	float fKalmanDroga;							//droga wózka estymowana przez FK [m]
+	float fKalmanDroga[LICZBA_KANALOW];			//droga wózka estymowana przez FK [m]
 	float fKalmanPredkość[LICZBA_KANALOW];		//prędkość obu rolek wózka estymowana przez FK [m/s]
-	float fKalmanPrzyspieszenie;				//przyspieszenie wózka estymowane przez FK [m/s^2]
+	float fKalmanPrzyspieszenie[LICZBA_KANALOW];//przyspieszenie wózka estymowane przez FK [m/s^2]
 	//float fBłądDrogi[LICZBA_CZUJNIKOW];		//poślizg rolki 1 względem estymowanej drogi [m]
 	float fOdlMahalanobisaV[LICZBA_CZUJNIKOW];	//odległość pomiaru prędkości czujnika 1 wyrażona w odchyleniach standardowych od jego estymaty
 	int8_t cKierunekObrotów[LICZBA_KANALOW];	//kierunek -1..1 pary czujników 1 i 2

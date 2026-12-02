@@ -245,6 +245,7 @@ uint8_t CzytajIndeksPomiaruZKarty(uint16_t *sIndeksPomiaru)
 	nStatus = fx_file_read(&fx_file, cBuforNapisów, 3, (ULONG*)&nRozmiar);
 	if (nRozmiar)
 	{
+		cBuforNapisów[3] = 0;	//gdyby odczytało wiecej, to wymuś koniec stringu na 4 znaku
 		sscanf(cBuforNapisów, "%d", &nRozmiar);
 		*sIndeksPomiaru = (uint16_t)nRozmiar;
 	}
@@ -270,8 +271,7 @@ int FormatujNagłówekDanych(char *cBufor)
 {
 	for (uint16_t n=0; n<ROZMIAR_BUF_NAPISOW; n++)
 		*(cBufor + n) = 0;
-	//wersja dla symetryczne rozłozonych magnesów
-	return sprintf(cBufor, "Nr\t timer[us]\t IDcz\t Kier1\t Kier2\t Czas1\t Czas2\t Czas3\t Czas4\t Mag1\t Mag2\t Mag3\t Mag4\t Alg1\t Alg2\t Alg3\t Alg4\t L1[m]\t L2[m]\t L3[m]\t L4[m]\t vi1[m/s]\t vi2[m/s]\t vi3[m/s]\t vi4[m/s]\t vw1[m/s]\t vw2[m/s]\t vw3[m/s]\t vw4[m/s]\t ai1[m/s^2]\t ai2[m/s^2]\t ai3[m/s^2]\t ai4[m/s^2]\t aw1[m/s^2]\t aw2[m/s^2]\t aw3[m/s^2]\t aw4[m/s^2]\t L[m]\t v1[m/s]\t v2[m/s]\t a[m/s^2]\r\n");
+	return sprintf(cBufor, "Nr\t timer[us]\t IDcz\t Kier1\t Kier2\t Czas1\t Czas2\t Czas3\t Czas4\t Mag1\t Mag2\t Mag3\t Mag4\t Alg1\t Alg2\t Alg3\t Alg4\t L1[m]\t L2[m]\t L3[m]\t L4[m]\t vi1[m/s]\t vi2[m/s]\t vi3[m/s]\t vi4[m/s]\t vw1[m/s]\t vw2[m/s]\t vw3[m/s]\t vw4[m/s]\t ai1[m/s^2]\t ai2[m/s^2]\t ai3[m/s^2]\t ai4[m/s^2]\t aw1[m/s^2]\t aw2[m/s^2]\t aw3[m/s^2]\t aw4[m/s^2]\t LR1[m]\t LR2[m]\t vR1[m/s]\t vR2[m/s]\t aR1[m/s^2]\t aR2[m/s^2]\r\n");
 
 }
 
@@ -305,8 +305,8 @@ int FormatujDanePomiarowe(char *cBufor, uint16_t sIndeks, stPomiary_t *stPomiary
 		cOpisCzujnika[1] = 'B';
 	cOpisCzujnika[2] = 'O';
 	cOpisCzujnika[3] = 0;
-	//						        Nr   timer IDcz kie1 kie2 Czas1 Czas2 Czas3 Czas4 Mag1 Mag2 Mag3 Mag4 Alg1 Alg2 Alg3 Alg4 Droga1 Droga2 Droga3 Droga4 vi1    vi2    vi3    vi4    vw1    vw2    vw3    vw4    ai1    ai2    ai3    ai4    aw1    aw2    aw3    aw4    kL     kv1    kv2    ka
-		nRozmiar = sprintf(cBufor, "%u\t %ld\t %s\t %d\t %d\t %ld\t %ld\t %ld\t %ld\t %d\t %d\t %d\t %d\t %d\t %d\t %d\t %d\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.3f\t %.3f\t %.3f\t %.3f\r\n",
+	//						        Nr   timer IDcz kie1 kie2 Czas1 Czas2 Czas3 Czas4 Mag1 Mag2 Mag3 Mag4 Alg1 Alg2 Alg3 Alg4 Droga1 Droga2 Droga3 Droga4 vi1    vi2    vi3    vi4    vw1    vw2    vw3    vw4    ai1    ai2    ai3    ai4    aw1    aw2    aw3    aw4    lR1    lR1    kv1    kv2    ka1   ka2
+		nRozmiar = sprintf(cBufor, "%u\t %ld\t %s\t %d\t %d\t %ld\t %ld\t %ld\t %ld\t %d\t %d\t %d\t %d\t %d\t %d\t %d\t %d\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.2f\t %.3f\t %.3f\t %.3f\t %.3f\t %.3f\t %.3f\r\n",
 				sIndeks, stPomiary->nZegar, cOpisCzujnika, stPomiary->cKierunekObrotów[0], stPomiary->cKierunekObrotów[1],
 				stPomiary->nCzas[0], stPomiary->nCzas[1], stPomiary->nCzas[2], stPomiary->nCzas[3],
 				stPomiary->cIndeksMagnesu[0], stPomiary->cIndeksMagnesu[1], stPomiary->cIndeksMagnesu[2], stPomiary->cIndeksMagnesu[3],
@@ -316,7 +316,7 @@ int FormatujDanePomiarowe(char *cBufor, uint16_t sIndeks, stPomiary_t *stPomiary
 				stPomiary->fPrędkośćWszyst[0], stPomiary->fPrędkośćWszyst[1], stPomiary->fPrędkośćWszyst[2], stPomiary->fPrędkośćWszyst[3],
 				stPomiary->fPrzyspieszenieIndywi[0], stPomiary->fPrzyspieszenieIndywi[1], stPomiary->fPrzyspieszenieIndywi[2], stPomiary->fPrzyspieszenieIndywi[3],
 				stPomiary->fPrzyspieszenieWszyst[0], stPomiary->fPrzyspieszenieWszyst[1], stPomiary->fPrzyspieszenieWszyst[2], stPomiary->fPrzyspieszenieWszyst[3],
-				stPomiary->fKalmanDroga, stPomiary->fKalmanPredkość[0], stPomiary->fKalmanPredkość[1], stPomiary->fKalmanPrzyspieszenie);
+				stPomiary->fKalmanDroga[0], stPomiary->fKalmanDroga[1],  stPomiary->fKalmanPredkość[0], stPomiary->fKalmanPredkość[1], stPomiary->fKalmanPrzyspieszenie[0], stPomiary->fKalmanPrzyspieszenie[1]);
 				//stPomiary->fBłądDrogi[0], stPomiary->fBłądDrogi[1], stPomiary->fBłądDrogi[2], stPomiary->fBłądDrogi[3]);
 				//stPomiary->fOdlMahalanobisaV[0], stPomiary->fOdlMahalanobisaV[1], stPomiary->fOdlMahalanobisaV[2], stPomiary->fOdlMahalanobisaV[3]);
 
