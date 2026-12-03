@@ -324,26 +324,19 @@ int main(void)
 						nCzas = MinalCzas2(nPoprzedniZegarMagnesu[0][cIndeksMagnesu[0]], stPomiary[sIndeks].nZegar);
 						fCzas = (float)nCzas / 1000000;
 						stPomiary[sIndeks].fPrędkośćIndywi[0] = (float)cKierunek[ROLKA1] * OBWOD_ROLKI / fCzas;	//prędkość na obwodzie rolki, liczona dla każdego magnesu osobno
-						stPomiary[sIndeks].cAlgorytm[0] = 3;
 
 						if (sIndeksCzujnika[0] >= 2 * MAGNESOW_NA_ROLCE)	//aby okreslić kierunek muszą być przechwycone co najmniej 3 impulsy
 						{
 							if (cPoprzedniCzujnik[ROLKA1] != SP_POMIAR_CZUJNIKA1)
-							{
 								cNowyIndeksMagnesu[0] = ZmieńIndeksMagnesu(cIndeksMagnesu[0], cKierunek[ROLKA1]);
-								stPomiary[sIndeks].cAlgorytm[0] += 20;
-							}
 							else
-							{
-								cNowyIndeksMagnesu[0] = cIndeksMagnesu[0];	//nie zmieniaj indeksu w sytuacji gdzie zmiana kierunku zdarzyła się w sytuacji dwu sąsiednich impulsów tego czujnika
-								stPomiary[sIndeks].cAlgorytm[0] += 40;
-							}
+								cNowyIndeksMagnesu[0] = ZmieńIndeksMagnesu(cIndeksMagnesu[0], -1 * cKierunek[ROLKA1]);	//indeks ma być niezmieniony, ale ponieważ się zmienia po impulsie, kiedy jeszcze nie wiedziano o zmianie kierunku, więc dodaj impuls z przeciwnym znakiem
+								//cNowyIndeksMagnesu[0] = cIndeksMagnesu[0];	//nie zmieniaj indeksu w sytuacji gdzie zmiana kierunku zdarzyła się w sytuacji dwu sąsiednich impulsów tego czujnika
 
 							if (cKierunek[ROLKA1] != cPoprzedniKierunek[ROLKA1])	//czy była zmiana kierunku
 							{
 								cLicznikImpulsówPoZmianieKierunku[0] = 0;
 								cLicznikImpulsówPoZmianieKierunku[1] = 0;
-								stPomiary[sIndeks].cAlgorytm[0] = 0;
 								fDroga[0] -= (float)cPoprzedniKierunek[ROLKA1] * ODCINEK_ROLKI;	//przy zmianie kierunku cześć drogi (liczone przed nawiasem) jest ze znakiem + a cześć ze znakiem minus
 								stPomiary[sIndeks].fPrędkośćIndywi[0] = 0.0f;	//nastąpiła zmiana kierunku, więc prędkość przechodzi przez 0
 							}
@@ -352,10 +345,14 @@ int main(void)
 								//przypadek zmiany sposobu liczenia czasu przez obrót po zmianie kierunku
 								if (cLicznikImpulsówPoZmianieKierunku[0] < MAGNESOW_NA_ROLCE)
 								{
-									nCzas = MinalCzas2(nPoprzedniZegarMagnesu[0][(MAGNESOW_NA_ROLCE - 1) - cIndeksMagnesu[0]], stPomiary[sIndeks].nZegar);
+									if (cPoprzedniCzujnik[ROLKA1] == SP_POMIAR_CZUJNIKA1)
+										nCzas = MinalCzas2(nPoprzedniZegarMagnesu[0][(MAGNESOW_NA_ROLCE - 1) - (cIndeksMagnesu[0] - 1)], stPomiary[sIndeks].nZegar);	//ostatnii magnes ma ten sam indeks
+									else
+										nCzas = MinalCzas2(nPoprzedniZegarMagnesu[0][(MAGNESOW_NA_ROLCE - 1) - (cIndeksMagnesu[0] - 2)], stPomiary[sIndeks].nZegar);	//magnesy o różnych indeksach
 									fCzas = (float)nCzas / 1000000;
-									stPomiary[sIndeks].fPrędkośćIndywi[0] = (float)cKierunek[ROLKA1] * cLicznikImpulsówPoZmianieKierunku[0] * 2 * ODCINEK_ROLKI / fCzas;
-									stPomiary[sIndeks].cAlgorytm[0] = 2;
+									//stPomiary[sIndeks].fPrędkośćIndywi[0] = (float)cKierunek[ROLKA1] * cLicznikImpulsówPoZmianieKierunku[0] * 2 * ODCINEK_ROLKI / fCzas;
+									stPomiary[sIndeks].fPrędkośćIndywi[0] = (float)cKierunek[ROLKA1] * OBWOD_ROLKI / fCzas;
+									stPomiary[sIndeks].cAlgorytm[0] = (MAGNESOW_NA_ROLCE - 1) - cIndeksMagnesu[0];
 									cLicznikImpulsówPoZmianieKierunku[0]++;	//nie licz impulsów ciagle, bo przekręcenie licznika spowoduje zakłócenie, wystarczy zliczyć pełen obrót
 								}
 							}
@@ -365,26 +362,21 @@ int main(void)
 							fPrzyspieszenieŚrednieIndywid = (fPrzyspieszenieŚrednieIndywid + stPomiary[sIndeks].fPrzyspieszenieIndywi[0]) / 2;
 						}
 						else
-						{
 							cNowyIndeksMagnesu[0] = ZmieńIndeksMagnesu(cIndeksMagnesu[0], cKierunek[ROLKA1]);	//indeks zmieniaj również między pierwszym a drugim obrotem rolki
-							stPomiary[sIndeks].cAlgorytm[0] += 10;
-						}
+
 						fPoprzedniaPrędkość[0][cIndeksMagnesu[0]] = stPomiary[sIndeks].fPrędkośćIndywi[0];
 
 						fPrędkośćIndywiŚrednia = (fPrędkośćIndywiŚrednia + stPomiary[sIndeks].fPrędkośćIndywi[0]) / 2;
 						stPomiary[sIndeks].cKierunekObrotów[ROLKA1] = cKierunek[ROLKA1];
 					}
 					else
-					{
 						cNowyIndeksMagnesu[0] = ZmieńIndeksMagnesu(cIndeksMagnesu[0], cKierunek[ROLKA1]);	//indeks zmieniaj również w trakcie pierwszego obrotu rolki
-						stPomiary[sIndeks].cAlgorytm[0] += 10;
-					}
 
+					stPomiary[sIndeks].cAlgorytm[2] = cIndeksMagnesu[0];
 					nPoprzedniZegarCzujnika[0] = stPomiary[sIndeks].nZegar;
 					stPomiary[sIndeks].cIndeksMagnesu[0] = cIndeksMagnesu[0];
 					nPoprzedniZegarMagnesu[0][cIndeksMagnesu[0]] = stPomiary[sIndeks].nZegar;
 					cIndeksMagnesu[0] = cNowyIndeksMagnesu[0];
-					stPomiary[sIndeks].cAlgorytm[0] += 100;
 					//AktulizacjaCzujnikiem1FiltraKalmanaPrędkości7X3Z(fDroga[0], stPomiary[sIndeks].fPrędkośćIndywi[0], stPomiary[sIndeks].fPrzyspieszenieIndywi[0]);
 					cPoprzedniCzujnik[ROLKA1] = SP_POMIAR_CZUJNIKA1;
 					stPomiary[sIndeks].fDroga[0] = fDroga[0];
@@ -438,26 +430,19 @@ int main(void)
 						nCzas = MinalCzas2(nPoprzedniZegarMagnesu[1][cIndeksMagnesu[1]], stPomiary[sIndeks].nZegar);
 						fCzas = (float)nCzas / 1000000;
 						stPomiary[sIndeks].fPrędkośćIndywi[1] = (float)cKierunek[ROLKA1] * OBWOD_ROLKI / fCzas;	//prędkość na obwodzie rolki, liczona dla każdego magnesu osobno
-						stPomiary[sIndeks].cAlgorytm[1] = 3;
 
 						if (sIndeksCzujnika[1] >= 2 * MAGNESOW_NA_ROLCE)	//aby okreslić kierunek muszą być przechwycone co najmniej 3 impulsy
 						{
 							if (cPoprzedniCzujnik[ROLKA1] != SP_POMIAR_CZUJNIKA2)
-							{
 								cNowyIndeksMagnesu[1] = ZmieńIndeksMagnesu(cIndeksMagnesu[1], cKierunek[ROLKA1]);
-								stPomiary[sIndeks].cAlgorytm[1] += 20;
-							}
 							else
-							{
-								cNowyIndeksMagnesu[1] = cIndeksMagnesu[1];
-								stPomiary[sIndeks].cAlgorytm[1] += 40;
-							}
+								cNowyIndeksMagnesu[1] = ZmieńIndeksMagnesu(cIndeksMagnesu[1], -1 * cKierunek[ROLKA1]);	//indeks ma być niezmieniony, ale ponieważ się zmienia po impulsie, kiedy jeszcze nie wiedziano o zmianie kierunku, więc dodaj impuls z przeciwnym znakiem
+								//cNowyIndeksMagnesu[1] = cIndeksMagnesu[1];
 
 							if (cKierunek[ROLKA1] != cPoprzedniKierunek[ROLKA1])	//czy była zmiana kierunku
 							{
 								cLicznikImpulsówPoZmianieKierunku[0] = 0;
 								cLicznikImpulsówPoZmianieKierunku[1] = 0;
-								stPomiary[sIndeks].cAlgorytm[1] = 1;
 								fDroga[1] -= (float)cPoprzedniKierunek[ROLKA1] * ODCINEK_ROLKI;	//przy zmianie kierunku cześć drogi (liczone przed nawiasem) jest ze znakiem + a cześć ze znakiem minus
 								stPomiary[sIndeks].fPrędkośćIndywi[1] = 0.0f;	//nastąpiła zmiana kierunku, więc prędkość przechodzi przez 0
 							}
@@ -466,10 +451,14 @@ int main(void)
 								//przypadek zmiany sposobu liczenia czasu przez obrót po zmianie kierunku
 								if (cLicznikImpulsówPoZmianieKierunku[1] < MAGNESOW_NA_ROLCE)
 								{
-									nCzas = MinalCzas2(nPoprzedniZegarMagnesu[1][(MAGNESOW_NA_ROLCE - 1) - cIndeksMagnesu[1]], stPomiary[sIndeks].nZegar);
+									if (cPoprzedniCzujnik[ROLKA1] == SP_POMIAR_CZUJNIKA1)
+										nCzas = MinalCzas2(nPoprzedniZegarMagnesu[1][(MAGNESOW_NA_ROLCE - 1) - (cIndeksMagnesu[1] - 1)], stPomiary[sIndeks].nZegar);	//ostatnii magnes ma ten sam indeks
+									else
+										nCzas = MinalCzas2(nPoprzedniZegarMagnesu[1][(MAGNESOW_NA_ROLCE - 1) - (cIndeksMagnesu[1] - 2)], stPomiary[sIndeks].nZegar);	//magnesy o różnych indeksach
 									fCzas = (float)nCzas / 1000000;
-									stPomiary[sIndeks].fPrędkośćIndywi[1] = (float)cKierunek[ROLKA1] * cLicznikImpulsówPoZmianieKierunku[1] * 2 * ODCINEK_ROLKI / fCzas;
-									stPomiary[sIndeks].cAlgorytm[1] = 2;
+									stPomiary[sIndeks].cAlgorytm[1] = (MAGNESOW_NA_ROLCE - 1) - cIndeksMagnesu[1];
+									//stPomiary[sIndeks].fPrędkośćIndywi[1] = (float)cKierunek[ROLKA1] * cLicznikImpulsówPoZmianieKierunku[1] * 2 * ODCINEK_ROLKI / fCzas;
+									stPomiary[sIndeks].fPrędkośćIndywi[1] = (float)cKierunek[ROLKA1] * OBWOD_ROLKI / fCzas;
 									cLicznikImpulsówPoZmianieKierunku[1]++;	//nie licz impulsów ciagle, bo przekręcenie licznika spowoduje zakłócenie, wystarczy zliczyć pełen obrót
 								}
 							}
@@ -479,25 +468,20 @@ int main(void)
 							fPrzyspieszenieŚrednieIndywid = (fPrzyspieszenieŚrednieIndywid + stPomiary[sIndeks].fPrzyspieszenieIndywi[1]) / 2;
 						}
 						else
-						{
 							cNowyIndeksMagnesu[1] = ZmieńIndeksMagnesu(cIndeksMagnesu[1], cKierunek[ROLKA1]);	//indeks zmieniaj również między pierwszym a drugim obrotem rolki
-							stPomiary[sIndeks].cAlgorytm[1] += 10;
-						}
+
 						fPoprzedniaPrędkość[1][cIndeksMagnesu[1]] = stPomiary[sIndeks].fPrędkośćIndywi[1];
 						fPrędkośćIndywiŚrednia = (fPrędkośćIndywiŚrednia + stPomiary[sIndeks].fPrędkośćIndywi[1]) / 2;
 						stPomiary[sIndeks].cKierunekObrotów[ROLKA1] = cKierunek[ROLKA1];
 					}
 					else
-					{
-						cNowyIndeksMagnesu[1] = ZmieńIndeksMagnesu(cIndeksMagnesu[1], cKierunek[ROLKA1]);
-						stPomiary[sIndeks].cAlgorytm[1] += 10;
-					}
+						cNowyIndeksMagnesu[1] = ZmieńIndeksMagnesu(cIndeksMagnesu[1], cKierunek[ROLKA1]);	//indeks zmieniaj również w trakcie pierwszego obrotu rolki
 
+					stPomiary[sIndeks].cAlgorytm[3] = cIndeksMagnesu[1];
 					nPoprzedniZegarCzujnika[1] = stPomiary[sIndeks].nZegar;
 					stPomiary[sIndeks].cIndeksMagnesu[1] = cIndeksMagnesu[1];
 					nPoprzedniZegarMagnesu[1][cIndeksMagnesu[1]] = stPomiary[sIndeks].nZegar;
 					cIndeksMagnesu[1] = cNowyIndeksMagnesu[1];
-					stPomiary[sIndeks].cAlgorytm[1] += 100;
 					//AktulizacjaCzujnikiem2FiltraKalmanaPrędkości7X3Z(fDroga[1], stPomiary[sIndeks].fPrędkośćIndywi[1], stPomiary[sIndeks].fPrzyspieszenieIndywi[1]);
 					cPoprzedniCzujnik[ROLKA1] = SP_POMIAR_CZUJNIKA2;
 					stPomiary[sIndeks].fDroga[1] = fDroga[1];
@@ -551,20 +535,19 @@ int main(void)
 						nCzas = MinalCzas2(nPoprzedniZegarMagnesu[2][cIndeksMagnesu[2]], stPomiary[sIndeks].nZegar);
 						fCzas = (float)nCzas / 1000000;
 						stPomiary[sIndeks].fPrędkośćIndywi[2] = (float)cKierunek[ROLKA2] * OBWOD_ROLKI / fCzas;	//prędkość na obwodzie rolki, liczona dla każdego magnesu osobno
-						stPomiary[sIndeks].cAlgorytm[2] = 3;
 
 						if (sIndeksCzujnika[2] >= 2 * MAGNESOW_NA_ROLCE)	//aby okreslić kierunek muszą być przechwycone co najmniej 3 impulsy
 						{
 							if (cPoprzedniCzujnik[ROLKA2] != SP_POMIAR_CZUJNIKA3)
 								cNowyIndeksMagnesu[2] = ZmieńIndeksMagnesu(cIndeksMagnesu[2], cKierunek[ROLKA2]);
 							else
-								cNowyIndeksMagnesu[2] = cIndeksMagnesu[2];
+								cNowyIndeksMagnesu[2] = ZmieńIndeksMagnesu(cIndeksMagnesu[2], -1 * cKierunek[ROLKA2]);	//indeks ma być niezmieniony, ale ponieważ się zmienia po impulsie, kiedy jeszcze nie wiedziano o zmianie kierunku, więc dodaj impuls z przeciwnym znakiem
+								//cNowyIndeksMagnesu[2] = cIndeksMagnesu[2];
 
 							if (cKierunek[ROLKA2] != cPoprzedniKierunek[ROLKA2])	//czy była zmiana kierunku
 							{
 								cLicznikImpulsówPoZmianieKierunku[2] = 0;
 								cLicznikImpulsówPoZmianieKierunku[3] = 0;
-								stPomiary[sIndeks].cAlgorytm[2] = 1;
 								fDroga[2] -= (float)cPoprzedniKierunek[ROLKA2] * ODCINEK_ROLKI;	//przy zmianie kierunku cześć drogi (liczone przed nawiasem) jest ze znakiem + a cześć ze znakiem minus
 								stPomiary[sIndeks].fPrędkośćIndywi[2] = 0.0f;	//nastąpiła zmiana kierunku, więc prędkość przechodzi przez 0
 							}
@@ -576,7 +559,6 @@ int main(void)
 									nCzas = MinalCzas2(nPoprzedniZegarMagnesu[2][cIndeksMagnesu[2]], stPomiary[sIndeks].nZegar);
 									fCzas = (float)nCzas / 1000000;
 									stPomiary[sIndeks].fPrędkośćIndywi[2] = (float)cKierunek[ROLKA2] * cLicznikImpulsówPoZmianieKierunku[2] * 2 * ODCINEK_ROLKI / fCzas;
-									stPomiary[sIndeks].cAlgorytm[2] = 2;
 									cLicznikImpulsówPoZmianieKierunku[2]++;	//nie licz impulsów ciagle, bo przekręcenie licznika spowoduje zakłócenie, wystarczy zliczyć pełen obrót
 								}
 							}
@@ -585,16 +567,15 @@ int main(void)
 							stPomiary[sIndeks].nCzas[2] = nCzas;
 							fPrzyspieszenieŚrednieIndywid = (fPrzyspieszenieŚrednieIndywid + stPomiary[sIndeks].fPrzyspieszenieIndywi[2]) / 2;
 						}
-						{
-							cNowyIndeksMagnesu[2] = ZmieńIndeksMagnesu(cIndeksMagnesu[2], cKierunek[ROLKA2]);
-							stPomiary[sIndeks].cAlgorytm[2] += 10;
-						}
+						else
+							cNowyIndeksMagnesu[2] = ZmieńIndeksMagnesu(cIndeksMagnesu[2], cKierunek[ROLKA2]);	//indeks zmieniaj również między pierwszym a drugim obrotem rolki
+
 						fPoprzedniaPrędkość[2][cIndeksMagnesu[2]] = stPomiary[sIndeks].fPrędkośćIndywi[2];
 						fPrędkośćIndywiŚrednia = (fPrędkośćIndywiŚrednia + stPomiary[sIndeks].fPrędkośćIndywi[2]) / 2;
 						stPomiary[sIndeks].cKierunekObrotów[ROLKA2] = cKierunek[ROLKA2];
 					}
 					else
-						cNowyIndeksMagnesu[2] = ZmieńIndeksMagnesu(cIndeksMagnesu[2], cKierunek[ROLKA2]);
+						cNowyIndeksMagnesu[2] = ZmieńIndeksMagnesu(cIndeksMagnesu[2], cKierunek[ROLKA2]);	//indeks zmieniaj również w trakcie pierwszego obrotu rolki
 
 					nPoprzedniZegarCzujnika[2] = stPomiary[sIndeks].nZegar;
 					stPomiary[sIndeks].cIndeksMagnesu[2] = cIndeksMagnesu[2];
@@ -652,20 +633,19 @@ int main(void)
 						nCzas = MinalCzas2(nPoprzedniZegarMagnesu[3][cIndeksMagnesu[3]], stPomiary[sIndeks].nZegar);
 						fCzas = (float)nCzas / 1000000;
 						stPomiary[sIndeks].fPrędkośćIndywi[3] = (float)cKierunek[ROLKA2] * OBWOD_ROLKI / fCzas;	//prędkość na obwodzie rolki, liczona dla każdego magnesu osobno
-						stPomiary[sIndeks].cAlgorytm[3] = 3;
 
 						if (sIndeksCzujnika[3] >= 2 * MAGNESOW_NA_ROLCE)	//aby okreslić kierunek muszą być przechwycone co najmniej 3 impulsy dla każdego magnesu
 						{
 							if (cPoprzedniCzujnik[ROLKA2] != SP_POMIAR_CZUJNIKA4)
 								cNowyIndeksMagnesu[3] = ZmieńIndeksMagnesu(cIndeksMagnesu[3], cKierunek[ROLKA2]);
 							else
-								cNowyIndeksMagnesu[3] = cIndeksMagnesu[3];
+								cNowyIndeksMagnesu[3] = ZmieńIndeksMagnesu(cIndeksMagnesu[3], -1 * cKierunek[ROLKA2]);	//indeks ma być niezmieniony, ale ponieważ się zmienia po impulsie, kiedy jeszcze nie wiedziano o zmianie kierunku, więc dodaj impuls z przeciwnym znakiem
+								//cNowyIndeksMagnesu[3] = cIndeksMagnesu[3];
 
 							if (cKierunek[ROLKA2] != cPoprzedniKierunek[ROLKA2])	//czy była zmiana kierunku
 							{
 								cLicznikImpulsówPoZmianieKierunku[2] = 0;	//zeruj na obu czujnikach
 								cLicznikImpulsówPoZmianieKierunku[3] = 0;
-								stPomiary[sIndeks].cAlgorytm[3] = 1;
 								fDroga[3] -= (float)cPoprzedniKierunek[ROLKA2] * ODCINEK_ROLKI;	//przy zmianie kierunku cześć drogi (liczone przed nawiasem) jest ze znakiem + a cześć ze znakiem minus
 								stPomiary[sIndeks].fPrędkośćIndywi[3] = 0.0f;	//nastąpiła zmiana kierunku, więc prędkość przechodzi przez 0
 							}
@@ -677,7 +657,6 @@ int main(void)
 									nCzas = MinalCzas2(nPoprzedniZegarMagnesu[3][cIndeksMagnesu[3]], stPomiary[sIndeks].nZegar);
 									fCzas = (float)nCzas / 1000000;
 									stPomiary[sIndeks].fPrędkośćIndywi[3] = (float)cKierunek[ROLKA2] * cLicznikImpulsówPoZmianieKierunku[3] * 2 * ODCINEK_ROLKI / fCzas;
-									stPomiary[sIndeks].cAlgorytm[3] = 2;
 									cLicznikImpulsówPoZmianieKierunku[3]++;	//nie licz impulsów ciagle, bo przekręcenie licznika spowoduje zakłócenie, wystarczy zliczyć pełen obrót
 								}
 							}
@@ -686,17 +665,16 @@ int main(void)
 							stPomiary[sIndeks].nCzas[3] = nCzas;
 							fPrzyspieszenieŚrednieIndywid = (fPrzyspieszenieŚrednieIndywid + stPomiary[sIndeks].fPrzyspieszenieIndywi[3]) / 2;
 						}
-						{
-							cNowyIndeksMagnesu[3] = ZmieńIndeksMagnesu(cIndeksMagnesu[3], cKierunek[ROLKA2]);
-							stPomiary[sIndeks].cAlgorytm[3] += 10;
-						}
+						else
+							cNowyIndeksMagnesu[3] = ZmieńIndeksMagnesu(cIndeksMagnesu[3], cKierunek[ROLKA2]);	//indeks zmieniaj również między pierwszym a drugim obrotem rolki
+
 						fPoprzedniaPrędkość[3][cIndeksMagnesu[3]] = stPomiary[sIndeks].fPrędkośćIndywi[3];
 
 						fPrędkośćIndywiŚrednia = (fPrędkośćIndywiŚrednia + stPomiary[sIndeks].fPrędkośćIndywi[3]) / 2;
 						stPomiary[sIndeks].cKierunekObrotów[ROLKA2] = cKierunek[ROLKA2];
 					}
 					else
-						cNowyIndeksMagnesu[3] = ZmieńIndeksMagnesu(cIndeksMagnesu[3], cKierunek[ROLKA2]);
+						cNowyIndeksMagnesu[3] = ZmieńIndeksMagnesu(cIndeksMagnesu[3], cKierunek[ROLKA2]);	//indeks zmieniaj również w trakcie pierwszego obrotu rolki
 
 					nPoprzedniZegarCzujnika[3] = stPomiary[sIndeks].nZegar;
 					cIndeksMagnesu[3] = cNowyIndeksMagnesu[3];
