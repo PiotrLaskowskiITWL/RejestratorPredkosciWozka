@@ -187,3 +187,5 @@ int8_t ZmieńIndeksMagnesu(int8_t cIndeks, int8_t cKierunek)
 		cIndeks = 0;
 	return cIndeks;
 }
+
+

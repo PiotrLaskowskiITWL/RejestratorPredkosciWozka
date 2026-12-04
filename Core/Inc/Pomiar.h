@@ -16,7 +16,7 @@
 uint8_t InicjujPomiarTimerem(void);
 uint8_t ZakończPomiarTimerem(void);
 uint8_t RozpocznijPomiarTimerem(void);
- int8_t ZmieńIndeksMagnesu(int8_t cIndeks, int8_t cKierunek);
+int8_t ZmieńIndeksMagnesu(int8_t cIndeks, int8_t cKierunek);
 
 
 typedef struct
